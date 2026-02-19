@@ -1,0 +1,6 @@
+# enforce consistent line endings in repo
+* text=auto
+
+# ensure JSON and JS files use LF in the repository
+*.json text eol=lf
+*.js   text eol=lf
