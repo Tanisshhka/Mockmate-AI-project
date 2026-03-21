@@ -236,6 +236,13 @@ router.post('/save-session', protect, async (req, res) => {
         const xpGained = Math.round(overallScore * 10);
         const user = await User.findById(req.user._id);
 
+        if (!user.streak) {
+            user.streak = { current: 0, longest: 0, lastPracticeDate: null };
+        }
+        if (typeof user.xp !== 'number') {
+            user.xp = 0;
+        }
+
         user.xp += xpGained;
 
         // Update streak
