@@ -22,7 +22,7 @@ const InterviewPractice = () => {
     const [sessionData, setSessionData] = useState([]);
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
-    useAuth();
+    const { user, updateUser } = useAuth();
 
     const roles = ['Frontend Developer', 'Backend Developer', 'Full Stack', 'DSA', 'HR', 'DevOps', 'Mobile Developer'];
     const experienceLevels = ['Fresher', '1-2 years', '3+ years'];
@@ -98,15 +98,22 @@ const InterviewPractice = () => {
     const handleFinishSession = async () => {
         setLoading(true);
         try {
-            // Disabled saving session as per user request
-            // const response = await api.post('/interview/save-session', {
-            //     ...config,
-            //     questions: sessionData,
-            //     duration: 0
-            // });
+            const response = await api.post('/interview/save-session', {
+                ...config,
+                questions: sessionData,
+                duration: 0
+            });
 
             toast.success('Session Completed! 🎉');
-            // updateUser(response.data);
+            
+            if (user && response.data.newXP !== undefined) {
+                updateUser({ 
+                    ...user, 
+                    xp: response.data.newXP, 
+                    streak: response.data.streak 
+                });
+            }
+            
             setStep('summary'); // Show summary screen
         } catch (error) {
             console.error(error);
@@ -136,7 +143,7 @@ const InterviewPractice = () => {
                                         <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-3">
                                             Select Role
                                         </label>
-                                        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                                             {roles.map((role) => (
                                                 <button
                                                     key={role}
@@ -156,7 +163,7 @@ const InterviewPractice = () => {
                                         <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-3">
                                             Experience Level
                                         </label>
-                                        <div className="grid grid-cols-3 gap-3">
+                                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                             {experienceLevels.map((level) => (
                                                 <button
                                                     key={level}
@@ -176,7 +183,7 @@ const InterviewPractice = () => {
                                         <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-3">
                                             Interview Type
                                         </label>
-                                        <div className="grid grid-cols-3 gap-3">
+                                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                             {interviewTypes.map((type) => (
                                                 <button
                                                     key={type}

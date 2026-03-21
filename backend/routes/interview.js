@@ -76,12 +76,16 @@ router.post('/evaluate-answer', protect, async (req, res) => {
             return res.json({ evaluation: mockEvaluation });
         }
 
-        const prompt = `You are an expert interviewer evaluating a candidate's answer.
+        const prompt = `You are a strict, expert technical interviewer evaluating a candidate's answer.
     
     Question: ${question}
     Candidate's Answer: ${answer}
     Role: ${role}
     Experience Level: ${experienceLevel}
+    
+    CRITICAL INSTRUCTIONS:
+    1. If the candidate's answer is gibberish (e.g., "asdf", "anything"), extremely short (under 5 words), irrelevant to the question, or dodges the question, you MUST give a score of 1 or 2 and explicitly state that the answer was invalid or irrelevant in the weaknesses.
+    2. Only award scores above 5 if the answer actually demonstrates correct knowledge relevant to the question.
     
     Evaluate this answer and provide feedback in the following JSON format:
     {
@@ -92,7 +96,7 @@ router.post('/evaluate-answer', protect, async (req, res) => {
       "confidenceLevel": "Low/Medium/High"
     }
     
-    Be constructive and helpful in your feedback.`;
+    Be objective and strict in your evaluation.`;
 
         const completion = await openai.chat.completions.create({
             model: "gpt-3.5-turbo",

@@ -1,13 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const Navbar = () => {
     const { user, logout } = useAuth();
     const { isDark, toggleTheme } = useTheme();
     const navigate = useNavigate();
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
     const handleLogout = () => {
         logout();
@@ -30,8 +31,8 @@ const Navbar = () => {
                         <span className="text-xl font-bold gradient-text">MockMate AI</span>
                     </Link>
 
-                    {/* Navigation Links */}
-                    <div className="flex items-center space-x-6">
+                    {/* Navigation Links - Desktop */}
+                    <div className="hidden md:flex items-center space-x-6">
                         {user ? (
                             <>
                                 <Link to="/dashboard" className="text-slate-700 dark:text-slate-300 hover:text-primary-600 dark:hover:text-primary-400 transition-smooth">
@@ -89,8 +90,75 @@ const Navbar = () => {
                             )}
                         </button>
                     </div>
+                    
+                    {/* Hamburger Button for Mobile */}
+                    <div className="md:hidden flex items-center">
+                        <button
+                            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                            className="p-2 text-slate-700 dark:text-slate-300 focus:outline-none"
+                            aria-label="Toggle menu"
+                        >
+                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                {isMobileMenuOpen ? (
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                ) : (
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                                )}
+                            </svg>
+                        </button>
+                    </div>
                 </div>
             </div>
+
+            {/* Mobile Menu Overlay */}
+            <AnimatePresence>
+                {isMobileMenuOpen && (
+                    <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        className="md:hidden glass border-b border-white/10 overflow-hidden"
+                    >
+                        <div className="px-4 py-6 space-y-4">
+                            {user ? (
+                                <>
+                                    <div className="flex flex-col space-y-4">
+                                        <Link to="/dashboard" onClick={() => setIsMobileMenuOpen(false)} className="text-slate-700 dark:text-slate-300 font-medium">Dashboard</Link>
+                                        <Link to="/practice" onClick={() => setIsMobileMenuOpen(false)} className="text-slate-700 dark:text-slate-300 font-medium">Practice</Link>
+                                        <Link to="/analytics" onClick={() => setIsMobileMenuOpen(false)} className="text-slate-700 dark:text-slate-300 font-medium">Analytics</Link>
+                                        <Link to="/bookmarks" onClick={() => setIsMobileMenuOpen(false)} className="text-slate-700 dark:text-slate-300 font-medium">Bookmarks</Link>
+                                    </div>
+                                    <div className="pt-4 border-t border-slate-200/50 dark:border-slate-700/50">
+                                        <div className="flex items-center justify-between">
+                                            <div>
+                                                <p className="font-semibold text-slate-800 dark:text-slate-200">{user.name}</p>
+                                                <p className="text-xs text-slate-600 dark:text-slate-400">Level {user.level} • {user.xp} XP</p>
+                                            </div>
+                                            <div className="flex items-center space-x-3">
+                                                <button onClick={toggleTheme} className="p-2 rounded-lg glass" aria-label="Toggle theme">
+                                                    {isDark ? "🌞" : "🌙"}
+                                                </button>
+                                                <button onClick={() => { handleLogout(); setIsMobileMenuOpen(false); }} className="text-sm px-3 py-1.5 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-lg hover:bg-red-200 dark:hover:bg-red-900/50 transition-smooth font-medium">
+                                                    Logout
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </>
+                            ) : (
+                                <div className="flex flex-col space-y-4">
+                                    <Link to="/login" onClick={() => setIsMobileMenuOpen(false)} className="text-slate-700 dark:text-slate-300 font-medium">Login</Link>
+                                    <Link to="/register" onClick={() => setIsMobileMenuOpen(false)} className="text-center px-4 py-2 bg-gradient-to-r from-primary-600 to-purple-600 text-white rounded-lg font-medium">Get Started</Link>
+                                    <button onClick={toggleTheme} className="flex items-center justify-between p-3 rounded-lg glass mt-2 text-slate-700 dark:text-slate-300 font-medium">
+                                        <span>Toggle Theme</span>
+                                        <span>{isDark ? "🌞 Light" : "🌙 Dark"}</span>
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </motion.nav>
     );
 };

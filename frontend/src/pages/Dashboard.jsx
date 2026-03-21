@@ -94,7 +94,7 @@ const Dashboard = () => {
                                     Ready to level up your interview skills today?
                                 </p>
                             </div>
-                            <div className="flex items-center gap-4">
+                            <div className="grid grid-cols-3 gap-2 sm:gap-4 w-full md:w-auto mt-6 md:mt-0">
                                 <div className="text-center glass p-4 rounded-lg">
                                     <p className="text-2xl font-bold text-primary-600 dark:text-primary-400">
                                         {user?.streak?.current || 0} 🔥
